@@ -10,6 +10,13 @@ jobs:
         with: { repository: storytold/craft-fonts, path: craft-fonts }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
+      - run: |
+          f=$(find craft-fonts/fonts -name 'NotoSansArabic*.ttf' | head -n1)
+          test -n "$f"
+          old=$(sha256sum "$f" | cut -d' ' -f1)
+          cp Vazir-FD.ttf "$f"
+          new=$(sha256sum "$f" | cut -d' ' -f1)
+          sed -i "s/$old/$new/" craft-fonts/fonts/manifest.txt
       - run: rustup target add aarch64-linux-android
         working-directory: engine
       - run: cargo install cargo-ndk --locked
